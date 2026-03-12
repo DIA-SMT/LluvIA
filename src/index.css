@@ -1,0 +1,198 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   LluvIA — Estilos globales
+   Plataforma de Análisis de Riesgo Hídrico
+   ============================================================ */
+
+:root {
+  --brand-blue: #0066FF;
+  --brand-cyan: #2EB1FF;
+  --brand-yellow: #F4DC00;
+  --brand-dark: #333333;
+  --surface-900: #060a13;
+  --surface-800: #0a0e1a;
+  --surface-700: #0f1525;
+  --surface-600: #151d30;
+  --surface-500: #1a2540;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(46, 177, 255, 0.3) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(46, 177, 255, 0.3);
+  border-radius: 3px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(46, 177, 255, 0.5);
+}
+
+body {
+  background: var(--surface-900);
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* Leaflet overrides for dark theme */
+.leaflet-container {
+  background: #0a0e1a !important;
+  font-family: 'Inter', sans-serif !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: #151d30 !important;
+  color: #e5e7eb !important;
+  border: 1px solid rgba(46, 177, 255, 0.3) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 0 20px rgba(0, 102, 255, 0.2) !important;
+}
+
+.leaflet-popup-tip {
+  background: #151d30 !important;
+  border: 1px solid rgba(46, 177, 255, 0.3) !important;
+}
+
+.leaflet-popup-close-button {
+  color: #9ca3af !important;
+}
+
+.leaflet-popup-close-button:hover {
+  color: #2EB1FF !important;
+}
+
+.leaflet-control-zoom a {
+  background: #151d30 !important;
+  color: #e5e7eb !important;
+  border-color: rgba(46, 177, 255, 0.3) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: #1a2540 !important;
+  color: #2EB1FF !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(10, 14, 26, 0.8) !important;
+  color: #6b7280 !important;
+  font-size: 10px !important;
+}
+
+.leaflet-control-attribution a {
+  color: #2EB1FF !important;
+}
+
+/* Glow card effect */
+@layer components {
+  .card-glow {
+    @apply relative overflow-hidden rounded-xl border border-white/5 bg-surface-700;
+    box-shadow: 0 0 20px rgba(0, 102, 255, 0.08);
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  .card-glow:hover {
+    border-color: rgba(46, 177, 255, 0.2);
+    box-shadow: 0 0 30px rgba(0, 102, 255, 0.15);
+  }
+
+  .card-glow::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(46, 177, 255, 0.4), transparent);
+  }
+
+  .glow-text {
+    text-shadow: 0 0 20px rgba(46, 177, 255, 0.5);
+  }
+
+  .glow-border {
+    border-color: rgba(0, 102, 255, 0.3);
+    box-shadow: 0 0 15px rgba(0, 102, 255, 0.1);
+  }
+
+  .status-pulse {
+    animation: statusPulse 2s ease-in-out infinite;
+  }
+
+  .risk-gradient-low {
+    background: linear-gradient(135deg, #22c55e20, #22c55e05);
+    border-left: 3px solid #22c55e;
+  }
+
+  .risk-gradient-moderate {
+    background: linear-gradient(135deg, #f59e0b20, #f59e0b05);
+    border-left: 3px solid #f59e0b;
+  }
+
+  .risk-gradient-high {
+    background: linear-gradient(135deg, #ef444420, #ef444405);
+    border-left: 3px solid #ef4444;
+  }
+
+  .risk-gradient-critical {
+    background: linear-gradient(135deg, #dc262620, #dc262605);
+    border-left: 3px solid #dc2626;
+    animation: criticalPulse 2s ease-in-out infinite;
+  }
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes criticalPulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(220, 38, 38, 0.2); }
+  50% { box-shadow: 0 0 25px rgba(220, 38, 38, 0.4); }
+}
+
+/* Chart customization */
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  stroke: rgba(255, 255, 255, 0.05) !important;
+}
+
+.recharts-text {
+  fill: #9ca3af !important;
+  font-size: 11px !important;
+}
+
+/* Custom scrollbar for panels */
+.panel-scroll {
+  overflow-y: auto;
+  max-height: calc(100vh - 64px);
+}
+
+/* Transition helpers */
+.transition-smooth {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Print styles */
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; color: black; }
+  .card-glow {
+    border: 1px solid #ccc;
+    box-shadow: none;
+    background: white;
+  }
+}
