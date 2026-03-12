@@ -27,7 +27,9 @@ import {
   FileWarning,
 } from 'lucide-react';
 import UncertaintyBadge from '../common/UncertaintyBadge';
+import ImageViewer from '../common/ImageViewer';
 import { drainageInfrastructure, technicalNotes } from '../../data/mockData';
+import { drainageImages, getImagesByTag } from '../../data/imageRegistry';
 import type { DrainageInfrastructure } from '../../types';
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: any; bg: string }> = {
@@ -50,6 +52,24 @@ const TIPO_LABELS: Record<string, string> = {
 export default function DrainagePanel() {
   const [expandedItem, setExpandedItem] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<string | null>(null);
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerImages, setViewerImages] = useState<{ src: string; title: string; description?: string }[]>([]);
+  const [viewerIndex, setViewerIndex] = useState(0);
+
+  function openViewerForItem(itemId: string) {
+    const imgs = getImagesByTag(itemId);
+    if (imgs.length > 0) {
+      setViewerImages(imgs.map((img) => ({ src: img.src, title: img.title, description: img.description })));
+      setViewerIndex(0);
+      setViewerOpen(true);
+    }
+  }
+
+  function openFullReport() {
+    setViewerImages(drainageImages.images.map((img) => ({ src: img.src, title: img.title, description: img.description })));
+    setViewerIndex(0);
+    setViewerOpen(true);
+  }
 
   // Stats
   const total = drainageInfrastructure.length;
@@ -241,8 +261,15 @@ export default function DrainagePanel() {
               <p className="mt-2 text-xs leading-relaxed text-gray-300">
                 {bravoNote.contenido}
               </p>
-              <div className="mt-3">
+              <div className="mt-3 flex items-center gap-3">
                 <UncertaintyBadge level={bravoNote.certainty} size="sm" />
+                <button
+                  onClick={openFullReport}
+                  className="flex items-center gap-1.5 rounded-lg border border-brand-yellow/30 bg-brand-yellow/10 px-3 py-1.5 text-[11px] font-semibold text-brand-yellow transition-all hover:bg-brand-yellow/20"
+                >
+                  <FileWarning size={12} />
+                  Ver informe completo (10 páginas)
+                </button>
               </div>
             </div>
           </div>
@@ -400,6 +427,17 @@ export default function DrainagePanel() {
                     </div>
                   )}
 
+                  {/* View photos button */}
+                  {getImagesByTag(item.id).length > 0 && (
+                    <button
+                      onClick={() => openViewerForItem(item.id)}
+                      className="flex items-center gap-2 rounded-lg border border-brand-cyan/30 bg-brand-cyan/10 px-4 py-2.5 text-xs font-semibold text-brand-cyan transition-all hover:bg-brand-cyan/20 hover:shadow-glow"
+                    >
+                      <MapPin size={14} />
+                      Ver fotos del relevamiento
+                    </button>
+                  )}
+
                   {/* Observations */}
                   {item.observaciones && (
                     <p className="rounded-lg border border-white/5 bg-surface-700/50 p-3 text-[11px] italic text-gray-500">
@@ -412,6 +450,14 @@ export default function DrainagePanel() {
           );
         })}
       </div>
+
+      {/* Image Viewer Modal */}
+      <ImageViewer
+        images={viewerImages}
+        initialIndex={viewerIndex}
+        isOpen={viewerOpen}
+        onClose={() => setViewerOpen(false)}
+      />
 
       {/* Methodology note */}
       <div className="rounded-xl border border-brand-cyan/20 bg-brand-cyan/5 p-4">

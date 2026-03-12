@@ -19,6 +19,7 @@ import {
   AlertTriangle,
   Layers,
   Eye,
+  Image as ImageIcon,
   MapPin,
   Ruler,
   ArrowDown,
@@ -26,7 +27,9 @@ import {
   Info,
 } from 'lucide-react';
 import UncertaintyBadge from '../common/UncertaintyBadge';
+import ImageViewer from '../common/ImageViewer';
 import { multitemporalTraces, technicalNotes, SYSTEM_CONSTANTS } from '../../data/mockData';
+import { multitemporalImages } from '../../data/imageRegistry';
 
 const YEAR_COLORS: Record<number, string> = {
   1944: '#1e3a5f',
@@ -45,6 +48,13 @@ const FUENTE_LABELS: Record<string, string> = {
 
 export default function MultitemporalPanel() {
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
+  const [viewerOpen, setViewerOpen] = useState(false);
+
+  const viewerImages = multitemporalImages.images.map((img) => ({
+    src: img.src,
+    title: img.title,
+    description: img.description,
+  }));
 
   // Sort by year
   const sorted = [...multitemporalTraces].sort((a, b) => a.anio - b.anio);
@@ -155,8 +165,15 @@ export default function MultitemporalPanel() {
               planicie de inundación mantiene su morfología geológica. En eventos extremos, el cauce
               puede recuperar su ancho histórico.
             </p>
-            <div className="mt-3">
+            <div className="mt-3 flex items-center gap-3">
               <UncertaintyBadge level="dato_historico" size="sm" />
+              <button
+                onClick={() => setViewerOpen(true)}
+                className="flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-[11px] font-semibold text-red-400 transition-all hover:bg-red-500/20"
+              >
+                <Eye size={12} />
+                Ver mapa multitemporal original
+              </button>
             </div>
           </div>
         </div>
@@ -420,6 +437,17 @@ export default function MultitemporalPanel() {
         </div>
       )}
 
+      {/* View original map button */}
+      <div className="flex justify-center">
+        <button
+          onClick={() => setViewerOpen(true)}
+          className="flex items-center gap-2 rounded-xl border border-brand-cyan/30 bg-brand-cyan/10 px-6 py-3 text-sm font-semibold text-brand-cyan transition-all hover:bg-brand-cyan/20 hover:shadow-glow"
+        >
+          <ImageIcon size={16} />
+          Ver mapa multitemporal original (Comité Emergencias Hídricas)
+        </button>
+      </div>
+
       {/* Methodology note */}
       <div className="rounded-xl border border-brand-cyan/20 bg-brand-cyan/5 p-4">
         <p className="flex items-center gap-2 text-sm font-medium text-brand-cyan">
@@ -434,6 +462,14 @@ export default function MultitemporalPanel() {
           Active la capa "Cauce histórico (1944-2025)" en el módulo Mapa para verlos superpuestos.
         </p>
       </div>
+
+      {/* Image Viewer Modal */}
+      <ImageViewer
+        images={viewerImages}
+        initialIndex={0}
+        isOpen={viewerOpen}
+        onClose={() => setViewerOpen(false)}
+      />
     </div>
   );
 }

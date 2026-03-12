@@ -24,9 +24,12 @@ import {
   ChevronUp,
   MapPin,
   Zap,
+  Image as ImageIcon,
 } from 'lucide-react';
 import UncertaintyBadge from '../common/UncertaintyBadge';
+import ImageViewer from '../common/ImageViewer';
 import { hydraulicModels, technicalNotes } from '../../data/mockData';
+import { hecHmsImages, hecRasTiranteImages, hecRasDxvImages, getImagesByTag } from '../../data/imageRegistry';
 import type { HydraulicModelOutput } from '../../types';
 
 // DxV danger thresholds
@@ -52,8 +55,27 @@ const TIPO_LABELS: Record<string, { label: string; unit: string; color: string }
   area_inundacion: { label: 'Área de inundación', unit: 'ha', color: '#a855f7' },
 };
 
+// Map model IDs to their image groups
+const MODEL_IMAGE_GROUPS: Record<string, typeof hecHmsImages> = {
+  hm1: hecHmsImages,
+  hm2: hecRasTiranteImages,
+  hm3: hecRasDxvImages,
+};
+
 export default function HydraulicModelPanel() {
   const [expandedModel, setExpandedModel] = useState<string | null>(null);
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerImages, setViewerImages] = useState<{ src: string; title: string; description?: string }[]>([]);
+  const [viewerIndex, setViewerIndex] = useState(0);
+
+  function openViewer(modelId: string) {
+    const group = MODEL_IMAGE_GROUPS[modelId];
+    if (group) {
+      setViewerImages(group.images.map((img) => ({ src: img.src, title: img.title, description: img.description })));
+      setViewerIndex(0);
+      setViewerOpen(true);
+    }
+  }
 
   // Chart: comparison of model ranges
   const rangeData = hydraulicModels.map((m) => ({
@@ -379,6 +401,17 @@ export default function HydraulicModelPanel() {
                     <span>{model.fuente_datos} — {model.fecha_modelo}</span>
                   </div>
 
+                  {/* View map button */}
+                  {MODEL_IMAGE_GROUPS[model.id] && (
+                    <button
+                      onClick={() => openViewer(model.id)}
+                      className="flex items-center gap-2 rounded-lg border border-brand-cyan/30 bg-brand-cyan/10 px-4 py-2.5 text-xs font-semibold text-brand-cyan transition-all hover:bg-brand-cyan/20 hover:shadow-glow"
+                    >
+                      <ImageIcon size={14} />
+                      Ver mapa del modelo
+                    </button>
+                  )}
+
                   {/* Observations */}
                   {model.observaciones && (
                     <p className="rounded-lg border border-white/5 bg-surface-700/50 p-3 text-[11px] italic text-gray-500">
@@ -391,6 +424,14 @@ export default function HydraulicModelPanel() {
           );
         })}
       </div>
+
+      {/* Image Viewer Modal */}
+      <ImageViewer
+        images={viewerImages}
+        initialIndex={viewerIndex}
+        isOpen={viewerOpen}
+        onClose={() => setViewerOpen(false)}
+      />
 
       {/* HEC note */}
       {hecNote && (
